@@ -1,0 +1,37 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  deploy:
+    name: Deploy to Production server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Получение секретов из Infisical
+        uses: Infisical/secrets-action@v1.0.7
+        with:
+          client-id: ${{ secrets.INFISICAL_CLIENT_ID }}
+          client-secret: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          env-slug: "prod"
+          # TODO: заменить на slug своего проекта в Infisical (Settings → General → Slug)
+          project-slug: "YOUR_INFISICAL_PROJECT_SLUG"
+          export-type: "file"
+          file-output-path: ".env"
+
+      # TODO: раскомментировать когда будет VPS
+      # - name: Деплой на сервер по SSH
+      #   uses: appleboy/ssh-action@v1
+      #   with:
+      #     host: ${{ secrets.PROD_SERVER_HOST }}
+      #     username: ${{ secrets.PROD_SERVER_USER }}
+      #     key: ${{ secrets.PROD_SSH_KEY }}
+      #     script: |
+      #       cd /opt/YOUR_PROJECT_NAME
+      #       git pull origin master
+      #       docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
